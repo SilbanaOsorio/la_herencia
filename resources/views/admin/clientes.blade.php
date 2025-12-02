@@ -38,7 +38,7 @@
                 <table class="table table-hover table-striped">
                     <thead class="table-brown text-white">
                         <tr>
-                            <th><i class="fas fa-hashtag"></i> ID</th>
+                            <th><i class="fas fa-hashtag"></i> No.</th>
                             <th><i class="fas fa-user"></i> Cliente</th>
                             <th><i class="fas fa-envelope"></i> Email</th>
                             <th><i class="fas fa-phone"></i> Teléfono</th>

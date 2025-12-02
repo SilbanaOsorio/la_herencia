@@ -14,6 +14,7 @@ use App\Models\CategoriaAlimento;
 use App\Models\TipoEmpleado;
 use App\Models\EstadoRepartidor;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class AdminController extends Controller
 {
@@ -91,25 +92,25 @@ class AdminController extends Controller
             return response()->json([]);
         }
     }
-public function validarCliente($id)
-{
-    \Log::info("=== VALIDANDO CLIENTE ===");
-    \Log::info("Cliente ID: " . $id);
 
-    $cliente = Cliente::findOrFail($id);
+    public function validarCliente($id)
+    {
+        \Log::info("=== VALIDANDO CLIENTE ===");
+        \Log::info("Cliente ID: " . $id);
 
-    \Log::info("Antes de validar - Validado: " . ($cliente->validado ? 'SÍ' : 'NO'));
+        $cliente = Cliente::findOrFail($id);
 
-    $cliente->update(['validado' => true]);
+        \Log::info("Antes de validar - Validado: " . ($cliente->validado ? 'SÍ' : 'NO'));
 
-    // Recargar el modelo para verificar el cambio
-    $cliente->refresh();
+        $cliente->update(['validado' => true]);
 
-    \Log::info("Después de validar - Validado: " . ($cliente->validado ? 'SÍ' : 'NO'));
-    \Log::info("=== CLIENTE VALIDADO ===");
+        $cliente->refresh();
 
-    return redirect()->route('admin.clientes')->with('success', 'Cliente validado correctamente.');
-}
+        \Log::info("Después de validar - Validado: " . ($cliente->validado ? 'SÍ' : 'NO'));
+        \Log::info("=== CLIENTE VALIDADO ===");
+
+        return redirect()->route('admin.clientes')->with('success', 'Cliente validado correctamente.');
+    }
 
     public function invalidarCliente($id)
     {
@@ -122,7 +123,6 @@ public function validarCliente($id)
 
         $cliente->update(['validado' => false]);
 
-        // Recargar el modelo para verificar el cambio
         $cliente->refresh();
 
         \Log::info("Después de invalidar - Validado: " . ($cliente->validado ? 'SÍ' : 'NO'));
@@ -131,20 +131,27 @@ public function validarCliente($id)
         return redirect()->route('admin.clientes')->with('success', 'Cliente invalidado correctamente.');
     }
 
-    // ========== MÉTODOS PARA LAS VISTAS DEL SIDEBAR ==========
-
+    // ========== MENÚ ==========
     public function menu()
     {
-        $alimentos = Alimento::with('categoria')->get();
+        $alimentos = Alimento::with('categoria')
+            ->select('*')
+            ->selectRaw('calcular_iva(precio) AS precio_iva')
+            ->get();
+
         $categorias = CategoriaAlimento::all();
+
         return view('admin.menu', compact('alimentos', 'categorias'));
     }
+
+    // ========== PEDIDOS ==========
     public function pedidos()
     {
         $pedidos = Pedido::with(['cliente.persona', 'estadoPedido'])->latest()->get();
         return view('admin.pedidos', compact('pedidos'));
     }
 
+    // ========== CLIENTES ==========
     public function clientes()
     {
         \Log::info('Accediendo a la vista de clientes');
@@ -157,6 +164,7 @@ public function validarCliente($id)
         return view('admin.clientes', compact('clientes'));
     }
 
+    // ========== REPARTIDORES ==========
     public function repartidores()
     {
         $repartidores = Repartidor::with(['persona', 'estadoRepartidor'])->get();
@@ -164,6 +172,7 @@ public function validarCliente($id)
         return view('admin.repartidores', compact('repartidores', 'estadosRepartidor'));
     }
 
+    // ========== EMPLEADOS ==========
     public function empleados()
     {
         $empleados = Empleado::with(['persona', 'tipoEmpleado'])->get();
@@ -171,9 +180,9 @@ public function validarCliente($id)
         return view('admin.empleados', compact('empleados', 'tiposEmpleado'));
     }
 
+    // ========== REPORTES ==========
     public function reportes()
     {
-        // Datos para reportes
         $ventasHoy = Pedido::whereDate('fecha', Carbon::today())->sum('total');
         $pedidosHoy = Pedido::whereDate('fecha', Carbon::today())->count();
         $clientesNuevos = Cliente::whereDate('created_at', Carbon::today())->count();
@@ -182,16 +191,15 @@ public function validarCliente($id)
         return view('admin.reportes', compact('ventasHoy', 'pedidosHoy', 'clientesNuevos', 'ventasMes'));
     }
 
-    // ========== MÉTODOS PARA VALIDACIÓN DE CLIENTES ==========
-
-
-    
-
-    // ========== GESTIÓN DE ALIMENTOS (CRUD) ==========
+    // ========== ALIMENTOS CRUD ==========
 
     public function indexAlimentos()
     {
-        $alimentos = Alimento::with('categoria')->get();
+        $alimentos = Alimento::with('categoria')
+            ->select('alimentos.*')
+            ->selectRaw('calcular_iva(precio) AS precio_iva')
+            ->get();
+
         return view('admin.alimentos.index', compact('alimentos'));
     }
 
@@ -203,11 +211,14 @@ public function validarCliente($id)
 
     public function storeAlimento(Request $request)
     {
+        // ENVÍA LA IP REAL AL TRIGGER
+        DB::statement("SET @ip_usuario = '" . $request->ip() . "'");
+
         $request->validate([
             'nombre' => 'required|string|max:100',
             'precio' => 'required|numeric|min:0',
             'descripcion' => 'required|string',
-            'categoria_id' => 'required|exists:categorias_alimento,id'
+            'categoria_id' => 'required|exists:categorias_alimentos,id'
         ]);
 
         Alimento::create([
@@ -230,11 +241,14 @@ public function validarCliente($id)
 
     public function updateAlimento(Request $request, $id)
     {
+        // ENVÍA IP AL TRIGGER
+        DB::statement("SET @ip_usuario = '" . $request->ip() . "'");
+
         $request->validate([
             'nombre' => 'required|string|max:100',
             'precio' => 'required|numeric|min:0',
             'descripcion' => 'required|string',
-            'categoria_id' => 'required|exists:categorias_alimento,id'
+            'categoria_id' => 'required|exists:categorias_alimentos,id'
         ]);
 
         $alimento = Alimento::findOrFail($id);
@@ -245,14 +259,16 @@ public function validarCliente($id)
 
     public function destroyAlimento($id)
     {
+        // ENVÍA IP AL TRIGGER
+        DB::statement("SET @ip_usuario = '" . request()->ip() . "'");
+
         $alimento = Alimento::findOrFail($id);
         $alimento->delete();
 
         return redirect()->route('admin.alimentos')->with('success', 'Alimento eliminado correctamente.');
     }
 
-    // ========== MÉTODOS ADICIONALES PARA GESTIÓN ==========
-
+    // ========== CREAR EMPLEADO ==========
     public function crearEmpleado(Request $request)
     {
         $request->validate([
@@ -265,7 +281,6 @@ public function validarCliente($id)
             'tipo_empleado_id' => 'required|exists:tipo_empleado,id'
         ]);
 
-        // Crear persona
         $persona = Persona::create([
             'nombre' => $request->nombre,
             'apellido_paterno' => $request->apellido_paterno,
@@ -275,7 +290,6 @@ public function validarCliente($id)
             'contrasena' => Hash::make($request->contrasena)
         ]);
 
-        // Crear empleado
         Empleado::create([
             'persona_id' => $persona->id,
             'tipo_empleado_id' => $request->tipo_empleado_id

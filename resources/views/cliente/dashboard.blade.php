@@ -176,6 +176,127 @@
             padding: 40px 0;
         }
 
+        .info-message {
+            background-color: #e7f3ff;
+            color: #0066cc;
+            padding: 10px 15px;
+            border-radius: 4px;
+            margin: 15px 0;
+            font-size: 0.9rem;
+        }
+
+        .warning-message {
+            background-color: #fff3cd;
+            color: #856404;
+            padding: 10px 15px;
+            border-radius: 4px;
+            margin: 15px 0;
+            font-size: 0.9rem;
+        }
+
+        .success-message {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 10px 15px;
+            border-radius: 4px;
+            margin: 15px 0;
+            font-size: 0.9rem;
+        }
+
+        .error-message {
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 10px 15px;
+            border-radius: 4px;
+            margin: 15px 0;
+            font-size: 0.9rem;
+        }
+
+        .payment-methods {
+            margin: 20px 0;
+        }
+
+        .payment-option {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .payment-option input {
+            margin-right: 10px;
+        }
+
+        .card-details {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            display: none;
+        }
+
+        .input-error {
+            border-color: #dc3545 !important;
+            background-color: #f8f9fa;
+        }
+
+        .input-success {
+            border-color: #28a745 !important;
+        }
+
+        .error-text {
+            color: #dc3545;
+            font-size: 0.875rem;
+            margin-top: 5px;
+            display: none;
+        }
+
+        /* Modal personalizado */
+        .custom-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 1100;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .custom-modal.show {
+            display: flex;
+        }
+
+        .custom-modal-content {
+            background-color: white;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .custom-modal-header {
+            background-color: var(--primary-brown);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .custom-modal-body {
+            padding: 30px;
+            text-align: center;
+        }
+
+        .custom-modal-footer {
+            padding: 20px;
+            background-color: #f8f9fa;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
         @media (max-width: 768px) {
             .cart-sidebar {
                 width: 100%;
@@ -184,6 +305,11 @@
 
             .hero-section {
                 padding: 60px 0;
+            }
+
+            .custom-modal-content {
+                width: 95%;
+                margin: 10px;
             }
         }
     </style>
@@ -258,18 +384,16 @@
             <h2 class="section-title">Nuestro Menú</h2>
 
             <!-- Filtros de Categorías -->
-            <div class="row mb-4">
-                <div class="col-12">
-                    <div class="d-flex flex-wrap justify-content-center">
-                        <button class="filter-btn active" data-category="todas">Todas</button>
-                        <button class="filter-btn" data-category="bebidas">Bebidas</button>
-                        <button class="filter-btn" data-category="desayunos">Desayunos</button>
-                        <button class="filter-btn" data-category="almuerzos">Almuerzos</button>
-                        <button class="filter-btn" data-category="cenas">Cenas</button>
-                        <button class="filter-btn" data-category="postres">Postres</button>
-                    </div>
-                </div>
+            <div class="d-flex flex-wrap justify-content-center">
+                <button class="filter-btn active" data-category="todas">Todas</button>
+                <button class="filter-btn" data-category="bebidas">Bebidas</button>
+                <button class="filter-btn" data-category="desayunos">Desayunos</button>
+                <button class="filter-btn" data-category="almuerzos">Almuerzos</button>
+                <button class="filter-btn" data-category="cenas">Cenas</button>
+                <button class="filter-btn" data-category="postres">Postres</button>
+                <button class="filter-btn" data-category="aperitivos">Aperitivos</button>
             </div>
+
 
             <!-- Búsqueda -->
             <div class="row mb-4">
@@ -313,7 +437,9 @@
                         </table>
                     </div>
                     <div class="text-center mt-3">
-                        <a href="#" class="btn btn-outline-primary">Ver Todos Mis Pedidos</a>
+                        <button class="btn btn-outline-primary" id="viewAllOrdersBtn">
+                            <i class="fas fa-list me-1"></i> Ver Todos Mis Pedidos
+                        </button>
                     </div>
                 </div>
             </div>
@@ -414,6 +540,14 @@
             </button>
         </div>
         <div class="cart-body p-3">
+            <div class="info-message">
+                <i class="fas fa-info-circle me-1"></i> Todos nuestros precios ya incluyen el IVA.
+            </div>
+
+            <div id="delivery-message" class="warning-message" style="display: none;">
+                <i class="fas fa-exclamation-circle me-1"></i> Se aplicará un cargo de $20.00 por servicio de envío si tu pedido tiene un costo menor o igual a 150 pesos.
+            </div>
+
             <div id="cartItems">
                 <!-- Los items del carrito se mostrarán aquí -->
             </div>
@@ -422,107 +556,116 @@
                     <span>Subtotal:</span>
                     <span id="cartSubtotal">$0.00</span>
                 </div>
-                <div class="d-flex justify-content-between mb-2">
+                <div class="d-flex justify-content-between mb-2" id="delivery-line" style="display: none;">
                     <span>Envío:</span>
-                    <span id="cartShipping">$25.00</span>
+                    <span id="cartShipping">$20.00</span>
                 </div>
                 <div class="d-flex justify-content-between mb-3 fw-bold">
                     <span>Total:</span>
                     <span id="cartTotal">$0.00</span>
                 </div>
-                <button class="btn btn-primary w-100" id="checkoutBtn">
+
+                <!-- Método de pago -->
+                <div class="payment-methods mt-3">
+                    <h6>Método de pago:</h6>
+                    <div class="payment-option">
+                        <input type="radio" id="efectivo" name="payment" value="efectivo" checked>
+                        <label for="efectivo">Efectivo</label>
+                    </div>
+                    <div class="payment-option">
+                        <input type="radio" id="tarjeta" name="payment" value="tarjeta">
+                        <label for="tarjeta">Tarjeta</label>
+                    </div>
+
+                    <!-- Datos de tarjeta (se muestran solo cuando se selecciona tarjeta) -->
+                    <div class="card-details" id="card-details">
+                        <h6 class="mb-3">Datos de la tarjeta:</h6>
+
+                        <div class="mb-3">
+                            <label for="card-number" class="form-label">Número de tarjeta</label>
+                            <input type="text" class="form-control" id="card-number" placeholder="1234 5678 9012 3456" maxlength="19">
+                            <div class="error-text" id="card-number-error"></div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="card-expiry" class="form-label">Fecha de vencimiento</label>
+                                <input type="text" class="form-control" id="card-expiry" placeholder="MM/AA" maxlength="5">
+                                <div class="error-text" id="card-expiry-error"></div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="card-cvv" class="form-label">CVV</label>
+                                <input type="text" class="form-control" id="card-cvv" placeholder="123" maxlength="4">
+                                <div class="error-text" id="card-cvv-error"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary w-100 mt-3" id="checkoutBtn">
                     <i class="fas fa-credit-card me-2"></i> Proceder al Pago
                 </button>
             </div>
         </div>
     </div>
 
+    <!-- Modal personalizado para confirmación de pago -->
+    <div class="custom-modal" id="paymentModal">
+        <div class="custom-modal-content">
+            <div class="custom-modal-header">
+                <h4 class="mb-0"><i class="fas fa-check-circle me-2"></i>Pedido Confirmado</h4>
+            </div>
+            <div class="custom-modal-body">
+                <i class="fas fa-shopping-bag fa-4x text-brown mb-3"></i>
+                <h4 class="mb-3">¡Gracias por tu pedido!</h4>
+                <p>Tu pedido ha sido recibido exitosamente y está siendo preparado.</p>
+                <div class="mt-4">
+                    <p><strong>Tiempo estimado de entrega:</strong> 30-45 minutos</p>
+                    <p><strong>Te contactaremos para confirmar tu pedido.</strong></p>
+                </div>
+            </div>
+            <div class="custom-modal-footer">
+                <button class="btn btn-primary" id="continueShoppingBtn">Seguir Comprando</button>
+            </div>
+        </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        // Datos de ejemplo para los platillos
-        const platillos = [
-            {
-                id: 1,
-                nombre: "Jugo de Naranja Natural",
-                categoria: "bebidas",
-                descripcion: "Jugo de naranja recién exprimido - 8 onzas",
-                precio: 50,
-                imagen: "https://via.placeholder.com/300x200?text=Jugo+Naranja",
-                disponible: true
-            },
-            {
-                id: 2,
-                nombre: "Limonada Natural",
-                categoria: "bebidas",
-                descripcion: "Limonada refrescante - 8 onzas",
-                precio: 60,
-                imagen: "https://via.placeholder.com/300x200?text=Limonada",
-                disponible: true
-            },
-            {
-                id: 3,
-                nombre: "Huevos Rancheros",
-                categoria: "desayunos",
-                descripcion: "Huevos fritos con salsa ranchera y frijoles",
-                precio: 120,
-                imagen: "https://via.placeholder.com/300x200?text=Huevos+Rancheros",
-                disponible: true
-            },
-            {
-                id: 4,
-                nombre: "Pollo a la Plancha",
-                categoria: "almuerzos",
-                descripcion: "Pechuga de pollo a la plancha con vegetales",
-                precio: 180,
-                imagen: "https://via.placeholder.com/300x200?text=Pollo+Plancha",
-                disponible: true
-            },
-            {
-                id: 5,
-                nombre: "Filete Mignon",
-                categoria: "cenas",
-                descripcion: "Corte premium de res con guarnición",
-                precio: 280,
-                imagen: "https://via.placeholder.com/300x200?text=Filete+Mignon",
-                disponible: true
-            },
-            {
-                id: 6,
-                nombre: "Flan Casero",
-                categoria: "postres",
-                descripcion: "Delicioso flan casero con caramelo",
-                precio: 80,
-                imagen: "https://via.placeholder.com/300x200?text=Flan+Casero",
-                disponible: true
-            }
-        ];
+        // Datos  para los platillos
+        let platillos = [];
 
-        // Datos de ejemplo para pedidos
-        const pedidos = [
-            {
-                id: 1001,
-                fecha: "2023-10-15",
-                total: 230,
-                estado: "entregado"
-            },
-            {
-                id: 1002,
-                fecha: "2023-10-16",
-                total: 120,
-                estado: "en_camino"
-            }
-        ];
+        fetch("{{ route('cliente.obtenerMenu') }}")
+            .then(res => res.json())
+            .then(data => {
+                platillos = data;
+                cargarPlatillos();
+            });
+
+        // Datos de ejemplo para pedidos (vacío como solicitaste)
+        let pedidos = [];
+
 
         // Carrito de compras
         let carrito = [];
         let filtroCategoria = 'todas';
         let busqueda = '';
+        const MAX_ITEMS = 10;
+        const DELIVERY_FEE = 20;
+        const DELIVERY_THRESHOLD = 150;
+
+        // Variables para validación de tarjeta
+        let cardValidation = {
+            number: false,
+            expiry: false,
+            cvv: false
+        };
 
         // Inicializar la aplicación
         document.addEventListener('DOMContentLoaded', function() {
             cargarPlatillos();
             cargarPedidos();
             inicializarEventListeners();
+            inicializarValidacionesTarjeta();
         });
 
         // Cargar platillos en la grid
@@ -531,9 +674,14 @@
             grid.innerHTML = '';
 
             const platillosFiltrados = platillos.filter(platillo => {
-                const coincideCategoria = filtroCategoria === 'todas' || platillo.categoria === filtroCategoria;
-                const coincideBusqueda = platillo.nombre.toLowerCase().includes(busqueda.toLowerCase()) ||
-                                       platillo.descripcion.toLowerCase().includes(busqueda.toLowerCase());
+                const coincideCategoria =
+                    filtroCategoria === 'todas' ||
+                    platillo.categoria.toLowerCase() === filtroCategoria.toLowerCase();
+
+                const coincideBusqueda =
+                    platillo.nombre.toLowerCase().includes(busqueda.toLowerCase()) ||
+                    platillo.descripcion.toLowerCase().includes(busqueda.toLowerCase());
+
                 return coincideCategoria && coincideBusqueda && platillo.disponible;
             });
 
@@ -572,7 +720,7 @@
                 grid.appendChild(col);
             });
 
-            // Agregar event listeners a los botones de agregar al carrito
+            // Agregar listeners a los botones agregar
             document.querySelectorAll('.agregar-carrito').forEach(btn => {
                 btn.addEventListener('click', function() {
                     const id = parseInt(this.getAttribute('data-id'));
@@ -580,9 +728,17 @@
                 });
             });
         }
-
         // Cargar pedidos en la tabla
         function cargarPedidos() {
+            fetch("{{ route('cliente.obtenerPedidos') }}")
+                .then(res => res.json())
+                .then(data => {
+                    pedidos = data;
+                    renderizarPedidos();
+                });
+        }
+
+        function renderizarPedidos() {
             const tbody = document.getElementById('pedidosTable');
             tbody.innerHTML = '';
 
@@ -602,17 +758,165 @@
                 const fila = document.createElement('tr');
                 fila.innerHTML = `
                     <td>#${pedido.id}</td>
-                    <td>${new Date(pedido.fecha).toLocaleDateString()}</td>
+                    <td>${pedido.fecha}</td>
                     <td>$${pedido.total}</td>
-                    <td><span class="badge ${obtenerClaseEstado(pedido.estado)}">${obtenerTextoEstado(pedido.estado)}</span></td>
+                    <td><span class="badge ${obtenerClaseEstado(pedido.estado)}">${pedido.estado}</span></td>
                     <td>
-                        <button class="btn btn-sm btn-outline-primary">
+                        <a href="/cliente/pedido/${pedido.id}" class="btn btn-sm btn-outline-primary">
                             <i class="fas fa-eye"></i> Ver
-                        </button>
+                        </a>
                     </td>
                 `;
                 tbody.appendChild(fila);
             });
+        }
+
+
+
+        // Inicializar validaciones para campos de tarjeta
+        function inicializarValidacionesTarjeta() {
+            const cardNumberInput = document.getElementById('card-number');
+            const cardExpiryInput = document.getElementById('card-expiry');
+            const cardCvvInput = document.getElementById('card-cvv');
+
+            // Validación para número de tarjeta
+            cardNumberInput.addEventListener('input', function(e) {
+                let value = e.target.value.replace(/\D/g, '');
+                value = value.replace(/(\d{4})/g, '$1 ').trim();
+                value = value.substring(0, 19);
+                e.target.value = value;
+
+                // Validar
+                const cleanedValue = value.replace(/\s/g, '');
+                cardValidation.number = validarNumeroTarjeta(cleanedValue);
+                mostrarError('card-number', cardValidation.number, 'Número de tarjeta inválido. Debe tener 16 dígitos.');
+            });
+
+            // Validación para fecha de vencimiento
+            cardExpiryInput.addEventListener('input', function(e) {
+                let value = e.target.value.replace(/\D/g, '');
+                if (value.length >= 2) {
+                    value = value.substring(0, 2) + '/' + value.substring(2, 4);
+                }
+                e.target.value = value.substring(0, 5);
+
+                // Validar
+                cardValidation.expiry = validarFechaVencimiento(value);
+                mostrarError('card-expiry', cardValidation.expiry, 'Fecha inválida. Use formato MM/AA, mes 01-12.');
+            });
+
+            // Validación para CVV
+            cardCvvInput.addEventListener('input', function(e) {
+                let value = e.target.value.replace(/\D/g, '');
+                e.target.value = value.substring(0, 4);
+
+                // Validar
+                cardValidation.cvv = validarCVV(value);
+                mostrarError('card-cvv', cardValidation.cvv, 'CVV inválido. Debe tener 3 o 4 dígitos.');
+            });
+        }
+
+        // Funciones de validación
+        function validarNumeroTarjeta(numero) {
+            // Eliminar espacios y validar que sean solo números
+            if (!/^\d+$/.test(numero)) return false;
+
+            // Validar longitud (16 dígitos para la mayoría de tarjetas)
+            if (numero.length !== 16) return false;
+
+            // Validar con algoritmo de Luhn
+            return validarAlgoritmoLuhn(numero);
+        }
+
+        function validarAlgoritmoLuhn(numero) {
+            let sum = 0;
+            let shouldDouble = false;
+
+            // Recorrer de derecha a izquierda
+            for (let i = numero.length - 1; i >= 0; i--) {
+                let digit = parseInt(numero.charAt(i));
+
+                if (shouldDouble) {
+                    digit *= 2;
+                    if (digit > 9) digit -= 9;
+                }
+
+                sum += digit;
+                shouldDouble = !shouldDouble;
+            }
+
+            return sum % 10 === 0;
+        }
+
+        function validarFechaVencimiento(fecha) {
+            // Validar formato MM/AA
+            if (!/^\d{2}\/\d{2}$/.test(fecha)) return false;
+
+            const [mes, año] = fecha.split('/').map(Number);
+
+            // Validar mes
+            if (mes < 1 || mes > 12) return false;
+
+            // Validar que no sea fecha pasada
+            const ahora = new Date();
+            const añoActual = ahora.getFullYear() % 100;
+            const mesActual = ahora.getMonth() + 1;
+
+            if (año < añoActual) return false;
+            if (año === añoActual && mes < mesActual) return false;
+
+            return true;
+        }
+
+        function validarCVV(cvv) {
+            // CVV debe ser 3 o 4 dígitos
+            return /^\d{3,4}$/.test(cvv);
+        }
+
+        function mostrarError(fieldId, isValid, errorMessage) {
+            const input = document.getElementById(fieldId);
+            const errorElement = document.getElementById(fieldId + '-error');
+
+            if (!isValid && input.value.length > 0) {
+                input.classList.add('input-error');
+                input.classList.remove('input-success');
+                errorElement.textContent = errorMessage;
+                errorElement.style.display = 'block';
+            } else if (isValid && input.value.length > 0) {
+                input.classList.remove('input-error');
+                input.classList.add('input-success');
+                errorElement.style.display = 'none';
+            } else {
+                input.classList.remove('input-error');
+                input.classList.remove('input-success');
+                errorElement.style.display = 'none';
+            }
+        }
+
+        function validarDatosTarjeta() {
+            const cardNumber = document.getElementById('card-number').value.replace(/\s/g, '');
+            const cardExpiry = document.getElementById('card-expiry').value;
+            const cardCVV = document.getElementById('card-cvv').value;
+
+            // Validar número de tarjeta
+            if (!validarNumeroTarjeta(cardNumber)) {
+                mostrarError('card-number', false, 'Número de tarjeta inválido. Debe tener 16 dígitos válidos.');
+                return false;
+            }
+
+            // Validar fecha de vencimiento
+            if (!validarFechaVencimiento(cardExpiry)) {
+                mostrarError('card-expiry', false, 'Fecha inválida. Use formato MM/AA, mes 01-12 y no debe ser una fecha pasada.');
+                return false;
+            }
+
+            // Validar CVV
+            if (!validarCVV(cardCVV)) {
+                mostrarError('card-cvv', false, 'CVV inválido. Debe tener 3 o 4 dígitos.');
+                return false;
+            }
+
+            return true;
         }
 
         // Inicializar event listeners
@@ -638,10 +942,47 @@
             document.getElementById('closeCart').addEventListener('click', cerrarCarrito);
             document.getElementById('cartOverlay').addEventListener('click', cerrarCarrito);
             document.getElementById('checkoutBtn').addEventListener('click', procederPago);
+
+            // Método de pago
+            document.querySelectorAll('input[name="payment"]').forEach(radio => {
+                radio.addEventListener('change', function() {
+                    const cardDetails = document.getElementById('card-details');
+                    if (this.value === 'tarjeta') {
+                        cardDetails.style.display = 'block';
+                        // Limpiar errores anteriores
+                        document.querySelectorAll('.error-text').forEach(el => {
+                            el.style.display = 'none';
+                        });
+                        document.querySelectorAll('.input-error, .input-success').forEach(el => {
+                            el.classList.remove('input-error', 'input-success');
+                        });
+                    } else {
+                        cardDetails.style.display = 'none';
+                    }
+                });
+            });
+
+            // Botón para ver todos los pedidos
+            document.getElementById('viewAllOrdersBtn').addEventListener('click', function() {
+                mostrarNotificacion('Funcionalidad para ver todos los pedidos en desarrollo');
+            });
+
+            // Botón para continuar comprando en el modal
+            document.getElementById('continueShoppingBtn').addEventListener('click', function() {
+                document.getElementById('paymentModal').classList.remove('show');
+                cerrarCarrito();
+            });
         }
 
         // Funciones del carrito
         function agregarAlCarrito(id) {
+            // Verificar límite de platillos
+            const totalItems = carrito.reduce((sum, item) => sum + item.cantidad, 0);
+            if (totalItems >= MAX_ITEMS) {
+                mostrarNotificacion(`Solo se puede agregar 10 platillos o bebidas en un pedido`);
+                return;
+            }
+
             const platillo = platillos.find(p => p.id === id);
             if (!platillo) return;
 
@@ -664,6 +1005,9 @@
             const cartCount = document.getElementById('cartCount');
             const cartSubtotal = document.getElementById('cartSubtotal');
             const cartTotal = document.getElementById('cartTotal');
+            const deliveryMessage = document.getElementById('delivery-message');
+            const deliveryLine = document.getElementById('delivery-line');
+            const cartShipping = document.getElementById('cartShipping');
 
             cartItems.innerHTML = '';
             let subtotal = 0;
@@ -728,9 +1072,22 @@
                 });
             }
 
-            const envio = 25;
+            // Calcular costo de envío
+            const needsDelivery = subtotal <= DELIVERY_THRESHOLD;
+            const envio = needsDelivery ? DELIVERY_FEE : 0;
             const total = subtotal + envio;
 
+            // Mostrar/ocultar mensaje de envío y línea de envío
+            if (needsDelivery && carrito.length > 0) {
+                deliveryMessage.style.display = 'block';
+                deliveryLine.style.display = 'flex';
+                cartShipping.textContent = `$${envio.toFixed(2)}`;
+            } else {
+                deliveryMessage.style.display = 'none';
+                deliveryLine.style.display = 'none';
+            }
+
+            // Actualizar totales
             cartCount.textContent = carrito.reduce((sum, item) => sum + item.cantidad, 0);
             cartSubtotal.textContent = `$${subtotal.toFixed(2)}`;
             cartTotal.textContent = `$${total.toFixed(2)}`;
@@ -749,6 +1106,12 @@
         function aumentarCantidad(id) {
             const item = carrito.find(item => item.id === id);
             if (item) {
+                // Verificar límite de platillos
+                const totalItems = carrito.reduce((sum, item) => sum + item.cantidad, 0);
+                if (totalItems >= MAX_ITEMS) {
+                    mostrarNotificacion(`Solo se puede agregar 10 platillos o bebidas en un pedido`);
+                    return;
+                }
                 item.cantidad++;
                 actualizarCarrito();
             }
@@ -771,11 +1134,46 @@
 
         function procederPago() {
             if (carrito.length === 0) {
-                alert('Tu carrito está vacío');
+                mostrarNotificacion('Tu carrito está vacío');
                 return;
             }
-            alert('Redirigiendo al proceso de pago...');
-            // Aquí iría la lógica para redirigir al proceso de pago
+
+            const paymentMethod = document.querySelector('input[name="payment"]:checked').value;
+
+            // Si el método es tarjeta, validar los datos
+            if (paymentMethod === 'tarjeta') {
+                if (!validarDatosTarjeta()) {
+                    mostrarNotificacion('Por favor, corrija los errores en los datos de la tarjeta.');
+                    return;
+                }
+            }
+
+            // Calcular total
+            const subtotal = carrito.reduce((sum, item) => sum + (item.precio * item.cantidad), 0);
+            const needsDelivery = subtotal <= DELIVERY_THRESHOLD;
+            const total = subtotal + (needsDelivery ? DELIVERY_FEE : 0);
+
+            // Mostrar el modal personalizado
+            document.getElementById('paymentModal').classList.add('show');
+
+            // Limpiar carrito después de 2 segundos (para simular el procesamiento)
+            setTimeout(() => {
+                carrito = [];
+                actualizarCarrito();
+                // Limpiar campos de tarjeta
+                if (paymentMethod === 'tarjeta') {
+                    document.getElementById('card-number').value = '';
+                    document.getElementById('card-expiry').value = '';
+                    document.getElementById('card-cvv').value = '';
+                    // Limpiar clases de validación
+                    ['card-number', 'card-expiry', 'card-cvv'].forEach(id => {
+                        const input = document.getElementById(id);
+                        input.classList.remove('input-error', 'input-success');
+                        const error = document.getElementById(id + '-error');
+                        error.style.display = 'none';
+                    });
+                }
+            }, 2000);
         }
 
         function mostrarNotificacion(mensaje) {
@@ -836,6 +1234,13 @@
                     });
                 }
             });
+        });
+
+        // Cerrar modal haciendo clic fuera de él
+        document.getElementById('paymentModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                this.classList.remove('show');
+            }
         });
     </script>
 </body>

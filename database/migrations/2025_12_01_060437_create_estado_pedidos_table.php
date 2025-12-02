@@ -6,17 +6,22 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    /**
+     * Run the migrations.
+     */
     public function up(): void
     {
-        Schema::create('metodo_pago', function (Blueprint $table) {
+        Schema::create('estado_pedidos', function (Blueprint $table) {
             $table->id();
-            $table->enum('tipo_pago', ['efectivo', 'tarjeta', 'transferencia']);
             $table->timestamps();
         });
     }
 
+    /**
+     * Reverse the migrations.
+     */
     public function down(): void
     {
-        Schema::dropIfExists('metodo_pago');
+        Schema::dropIfExists('estado_pedidos');
     }
 };

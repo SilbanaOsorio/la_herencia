@@ -82,7 +82,21 @@ Route::middleware(['auth:persona'])->group(function () {
         // Rutas POST para cliente
         Route::post('/realizar-pedido', [ClienteController::class, 'realizarPedido'])->name('cliente.realizar-pedido');
         Route::post('/actualizar-perfil', [ClienteController::class, 'actualizarPerfil'])->name('cliente.actualizar-perfil');
+        Route::get('/cliente/obtener-menu', [ClienteController::class, 'obtenerMenu'])->name('cliente.obtenerMenu');
     });
+    // Obtener pedidos del cliente autenticado
+    Route::get('/cliente/obtenerPedidos', [ClienteController::class, 'obtenerPedidos'])
+         ->name('cliente.obtenerPedidos')
+         ->middleware('auth');
+
+    // Ver un pedido
+    Route::get('/cliente/pedido/{id}', [ClienteController::class, 'verPedido'])
+         ->name('cliente.verPedido')
+         ->middleware('auth');
+         // Obtener pedidos para AJAX del dashboard del cliente
+    Route::get('/cliente/obtener-pedidos', [ClienteController::class, 'obtenerPedidos'])->name('cliente.obtenerPedidos');
+
+
 
     // Repartidor - Con verificación de rol
     Route::prefix('repartidor')->middleware(['check.repartidor'])->group(function () {

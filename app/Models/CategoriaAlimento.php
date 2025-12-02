@@ -9,7 +9,7 @@ class CategoriaAlimento extends Model
 {
     use HasFactory;
 
-    protected $table = 'categorias_alimentos'; // Nombre correcto de la tabla
+    protected $table = 'categorias_alimentos';
 
     protected $fillable = [
         'categoria'
@@ -17,6 +17,6 @@ class CategoriaAlimento extends Model
 
     public function alimentos()
     {
-        return $this->hasMany(Alimento::class);
+        return $this->hasMany(Alimento::class, 'categoria_id');
     }
 }
